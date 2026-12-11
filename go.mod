@@ -1,9 +1,12 @@
-module github.com/hashicorp/terraform-provider-scaffolding-framework
+module github.com/go-part-gen/terraform-provider-esp32-partition-generator
 
-go 1.25.8
+go 1.26
 
 require (
+	github.com/go-part-gen/go-partition-generator v0.1.0
+	github.com/google/uuid v1.6.0
 	github.com/hashicorp/terraform-plugin-framework v1.19.0
+	github.com/hashicorp/terraform-plugin-framework-validators v0.19.0
 	github.com/hashicorp/terraform-plugin-go v0.31.0
 	github.com/hashicorp/terraform-plugin-log v0.11.0
 	github.com/hashicorp/terraform-plugin-testing v1.16.0

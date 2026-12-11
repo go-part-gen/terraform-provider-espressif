@@ -1,3 +1,3 @@
-provider "scaffolding" {
+provider "esppartgen" {
   # example configuration here
 }
