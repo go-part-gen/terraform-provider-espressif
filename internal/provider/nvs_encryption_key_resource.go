@@ -144,16 +144,17 @@ func (r *NvsEncryptionKeyResource) Configure(ctx context.Context, req resource.C
 
 func (r *NvsEncryptionKeyResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
 	tflog.Trace(ctx, "NVS encryption key Create")
-	var data NvsEncryptionKeyResourceModel
+	var planData NvsEncryptionKeyResourceModel
+	var configData NvsEncryptionKeyResourceModel
 
-	resp.Diagnostics.Append(req.Plan.Get(ctx, &data)...)
-
+	resp.Diagnostics.Append(req.Plan.Get(ctx, &planData)...)
+	resp.Diagnostics.Append(req.Config.Get(ctx, &configData)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
 
-	hmacSuppliedByUser := !data.Hmac.IsNull() && !data.Hmac.IsUnknown()
-	hmacSuppliedWriteOnly := !data.HmacWriteOnly.IsNull() && !data.HmacWriteOnly.IsUnknown()
+	hmacSuppliedByUser := !planData.Hmac.IsNull() && !planData.Hmac.IsUnknown()
+	hmacSuppliedWriteOnly := !configData.HmacWriteOnly.IsNull() && !configData.HmacWriteOnly.IsUnknown()
 
 	// Resolve the HMAC key to feed into the generator, and remember where
 	// it came from so we know whether it's OK to persist the result back
@@ -163,7 +164,7 @@ func (r *NvsEncryptionKeyResource) Create(ctx context.Context, req resource.Crea
 	switch {
 	case hmacSuppliedByUser:
 		tflog.Trace(ctx, "hmac provided in `hmac` field")
-		encoded := data.Hmac.ValueString()
+		encoded := planData.Hmac.ValueString()
 		var err error
 		byteKey, err = base64.StdEncoding.DecodeString(encoded)
 		if err != nil {
@@ -172,7 +173,7 @@ func (r *NvsEncryptionKeyResource) Create(ctx context.Context, req resource.Crea
 		}
 	case hmacSuppliedWriteOnly:
 		tflog.Trace(ctx, "hmac provided in `hmac_wo` field")
-		encoded := data.HmacWriteOnly.ValueString()
+		encoded := configData.HmacWriteOnly.ValueString()
 		var err error
 		byteKey, err = base64.StdEncoding.DecodeString(encoded)
 		if err != nil {
@@ -181,13 +182,14 @@ func (r *NvsEncryptionKeyResource) Create(ctx context.Context, req resource.Crea
 		}
 		// If we're not generating a new HMAC, don't leak the write-only
 		// value back into the Optional+Computed `hmac` field.
-		if !data.GenerateHmac.ValueBool() {
-			data.Hmac = types.StringNull()
+		if !planData.GenerateHmac.ValueBool() {
+			planData.Hmac = types.StringNull()
+			configData.Hmac = types.StringNull()
 		}
-	case data.GenerateHmac.ValueBool():
+	case planData.GenerateHmac.ValueBool():
 		tflog.Trace(ctx, "hmac generation requested")
 		byteKey = nil
-	case !data.Protected.ValueBool():
+	case !planData.Protected.ValueBool():
 		tflog.Trace(ctx, "unprotected hmac requested")
 		byteKey = nil
 	default:
@@ -200,8 +202,8 @@ func (r *NvsEncryptionKeyResource) Create(ctx context.Context, req resource.Crea
 	}
 
 	keyConfig := gopartgen.NvsKeyConfig{
-		ProtectHmac:  data.Protected.ValueBool(),
-		GenerateHmac: data.GenerateHmac.ValueBool(),
+		ProtectHmac:  planData.Protected.ValueBool(),
+		GenerateHmac: planData.GenerateHmac.ValueBool(),
 		HmacKey:      byteKey,
 	}
 
@@ -212,17 +214,17 @@ func (r *NvsEncryptionKeyResource) Create(ctx context.Context, req resource.Crea
 		return
 	}
 
-	data.Id = types.StringValue(uuid.NewString())
-	data.Key = types.StringValue(base64.StdEncoding.EncodeToString(key))
+	planData.Id = types.StringValue(uuid.NewString())
+	planData.Key = types.StringValue(base64.StdEncoding.EncodeToString(key))
 
-	//if data.GenerateHmac.ValueBool() && !hmacSuppliedByUser {
-	data.Hmac = types.StringValue(base64.StdEncoding.EncodeToString(hmac))
-	//}
+	if !hmacSuppliedWriteOnly {
+		planData.Hmac = types.StringValue(base64.StdEncoding.EncodeToString(hmac))
+	}
 
 	tflog.Trace(ctx, "created NVS encryption key")
 
 	// Save data into Terraform state
-	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
+	resp.Diagnostics.Append(resp.State.Set(ctx, &planData)...)
 }
 
 func (r *NvsEncryptionKeyResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
