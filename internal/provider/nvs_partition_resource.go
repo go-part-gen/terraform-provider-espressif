@@ -108,7 +108,7 @@ func (r *NvsPartitionResource) Schema(ctx context.Context, req resource.SchemaRe
 				Required:            true,
 				Validators: []validator.Int32{
 					int32validator.AtLeast(4096),
-					validation.PowerOf(4096),
+					validation.MultipleOf(4096),
 				},
 			},
 			"file": schema.StringAttribute{
