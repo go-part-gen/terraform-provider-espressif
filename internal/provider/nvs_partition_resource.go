@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/int32validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -214,9 +215,6 @@ func (r *NvsPartitionResource) Schema(ctx context.Context, req resource.SchemaRe
 							),
 							validation.Base64Validator{},
 						},
-						PlanModifiers: []planmodifier.String{
-							stringplanmodifier.RequiresReplace(),
-						},
 					},
 					"key_wo": schema.StringAttribute{
 						MarkdownDescription: "The write-only HMAC key used to protect the encryption key.",
@@ -270,6 +268,19 @@ func (r *NvsPartitionResource) Create(ctx context.Context, req resource.CreateRe
 		return
 	}
 
+	file := r.generateFile(ctx, resp.Diagnostics, planData, configData)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	planData.Id = types.StringValue(uuid.NewString())
+	planData.File = file
+
+	// Save data into Terraform state
+	resp.Diagnostics.Append(resp.State.Set(ctx, &planData)...)
+}
+
+func (r *NvsPartitionResource) generateFile(ctx context.Context, diags diag.Diagnostics, planData, configData NvsPartitionResourceModel) types.String {
 	encrypt := !planData.Encryption.IsNull() && !planData.Encryption.IsUnknown()
 
 	var byteKey []byte
@@ -280,15 +291,15 @@ func (r *NvsPartitionResource) Create(ctx context.Context, req resource.CreateRe
 		}
 
 		var planEncryption NvsPartitionEncryptionResourceModel
-		resp.Diagnostics.Append(planData.Encryption.As(ctx, &planEncryption, opts)...)
-		if resp.Diagnostics.HasError() {
-			return
+		diags.Append(planData.Encryption.As(ctx, &planEncryption, opts)...)
+		if diags.HasError() {
+			return types.StringNull()
 		}
 
 		var configEncryption NvsPartitionEncryptionResourceModel
-		resp.Diagnostics.Append(configData.Encryption.As(ctx, &configEncryption, opts)...)
-		if resp.Diagnostics.HasError() {
-			return
+		diags.Append(configData.Encryption.As(ctx, &configEncryption, opts)...)
+		if diags.HasError() {
+			return types.StringNull()
 		}
 
 		keySuppliedWriteOnly := !configEncryption.KeyWriteOnly.IsNull() && !configEncryption.KeyWriteOnly.IsUnknown()
@@ -301,8 +312,8 @@ func (r *NvsPartitionResource) Create(ctx context.Context, req resource.CreateRe
 			var err error
 			byteKey, err = base64.StdEncoding.DecodeString(encoded)
 			if err != nil {
-				resp.Diagnostics.AddError("Invalid `key_wo`", fmt.Sprintf("Unable to decode base64 enncryption key, got error: %s", err))
-				return
+				diags.AddError("Invalid `key_wo`", fmt.Sprintf("Unable to decode base64 enncryption key, got error: %s", err))
+				return types.StringNull()
 			}
 		case keySuppliedByUser:
 			tflog.Trace(ctx, "key provided in `key` field")
@@ -310,48 +321,49 @@ func (r *NvsPartitionResource) Create(ctx context.Context, req resource.CreateRe
 			var err error
 			byteKey, err = base64.StdEncoding.DecodeString(encoded)
 			if err != nil {
-				resp.Diagnostics.AddError("Invalid `key`", fmt.Sprintf("Unable to decode base64 enncryption key, got error: %s", err))
-				return
+				diags.AddError("Invalid `key`", fmt.Sprintf("Unable to decode base64 enncryption key, got error: %s", err))
+				return types.StringNull()
 			}
 		}
 	}
 	var namespaces []string
-	resp.Diagnostics.Append(planData.Namespaces.ElementsAs(ctx, &namespaces, false)...)
-	if resp.Diagnostics.HasError() {
-		return
+	diags.Append(planData.Namespaces.ElementsAs(ctx, &namespaces, false)...)
+	if diags.HasError() {
+		return types.StringNull()
 	}
-	entries, err := buildEntries(ctx, planData, configData, namespaces)
+	entries := buildEntries(ctx, &diags, planData, configData, namespaces)
+	if diags.HasError() {
+		return types.StringNull()
+	}
 
-	planData.Id = types.StringValue(uuid.NewString())
-	// TODO
 	inputConfig := gopartgen.NvsGenConfig{
 		Version: gopartgen.Version(planData.Version.ValueInt32()),
 		Size:    int(planData.Size.ValueInt32()),
 	}
 
 	encryptConfig := gopartgen.NvsEncryptionKey{
-		Encrypt: planData.Encryption.IsNull(),
+		Encrypt: encrypt,
 		Key:     byteKey,
 	}
 
-	tflog.Trace(ctx, "creating NVS partition")
+	tflog.Trace(ctx, "generating NVS partition")
 	buffer, err := gopartgen.Generate(entries, inputConfig, encryptConfig)
 	if err != nil {
-		resp.Diagnostics.AddError("Error while generating partition", fmt.Sprintf("Unable to generate partition, got error: %s", err))
-		return
+		diags.AddError("Error while generating partition", fmt.Sprintf("Unable to generate partition, got error: %s", err))
+		return types.StringNull()
 	}
 
-	planData.File = types.StringValue(base64.StdEncoding.EncodeToString(buffer))
-
-	// Save data into Terraform state
-	resp.Diagnostics.Append(resp.State.Set(ctx, &planData)...)
+	return types.StringValue(base64.StdEncoding.EncodeToString(buffer))
 }
 
-func buildEntries(ctx context.Context, planData, configData NvsPartitionResourceModel, namespaces []string) ([]gopartgen.InputEntry, error) {
+func buildEntries(ctx context.Context, diags *diag.Diagnostics, planData, configData NvsPartitionResourceModel, namespaces []string) []gopartgen.InputEntry {
 	var entries []NvsPartitionEntryResourceModel
-	planData.Entries.ElementsAs(ctx, &entries, false)
+	diags.Append(planData.Entries.ElementsAs(ctx, &entries, false)...)
 	var configEntries []NvsPartitionEntryResourceModel
-	configData.Entries.ElementsAs(ctx, &configEntries, false)
+	diags.Append(configData.Entries.ElementsAs(ctx, &configEntries, false)...)
+	if diags.HasError() {
+		return nil
+	}
 
 	var result []gopartgen.InputEntry
 	for _, ns := range namespaces {
@@ -367,6 +379,13 @@ func buildEntries(ctx context.Context, planData, configData NvsPartitionResource
 			}
 			value := entry.Value.ValueString()
 			if entry.Value.IsNull() || entry.Value.IsUnknown() {
+				if len(configEntries) != len(entries) {
+					diags.AddError(
+						"Write-only entry mismatch",
+						"Unable to match write-only entry values between plan and config. Try bumping `value_wo_version` to force a replacement.",
+					)
+					return nil
+				}
 				value = configEntries[i].ValueWriteOnly.ValueString()
 			}
 			result = append(result, gopartgen.InputEntry{
@@ -376,10 +395,9 @@ func buildEntries(ctx context.Context, planData, configData NvsPartitionResource
 				Encoding: entry.Encoding.ValueString(),
 			})
 		}
-
 	}
 
-	return result, nil
+	return result
 }
 
 func (r *NvsPartitionResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
@@ -396,16 +414,26 @@ func (r *NvsPartitionResource) Read(ctx context.Context, req resource.ReadReques
 
 func (r *NvsPartitionResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
 	tflog.Trace(ctx, "NVS partition Update")
-	// In-place updates are intentionally not supported:
-	//   - protected / generate_hmac / hmac / hmac_wo_version all force replace
-	//   - hmac_wo is write-only (not persisted to state), so changes to it are
-	//     invisible to Terraform's diff; bump hmac_wo_version to rotate it
-	// If we ever reach here, something unexpected changed. Fail loudly rather
-	// than silently keeping a stale key.
-	resp.Diagnostics.AddError(
-		"In-place update not supported",
-		"The NVS partition cannot be updated in place. To rotate the HMAC key, change `hmac_wo` and bump `hmac_wo_version` to force a replacement.",
-	)
+	var planData NvsPartitionResourceModel
+	var configData NvsPartitionResourceModel
+
+	resp.Diagnostics.Append(req.Plan.Get(ctx, &planData)...)
+	resp.Diagnostics.Append(req.Config.Get(ctx, &configData)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	file := r.generateFile(ctx, resp.Diagnostics, planData, configData)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	planData.File = file
+
+	tflog.Trace(ctx, "updated NVS partition")
+
+	// Save data into Terraform state
+	resp.Diagnostics.Append(resp.State.Set(ctx, &planData)...)
 }
 
 func (r *NvsPartitionResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {

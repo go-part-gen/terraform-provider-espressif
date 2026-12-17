@@ -27,6 +27,29 @@ func TestAccNvsPartitionBasic(t *testing.T) {
 					),
 				},
 			},
+			{
+				Config: testNvsPartitionBasicUpdated,
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(
+						"esppartgen_nvs_partition.test",
+						tfjsonpath.New("id"),
+						knownvalue.StringRegexp(uuidRegex),
+					),
+					statecheck.ExpectKnownValue(
+						"esppartgen_nvs_partition.test",
+						tfjsonpath.New("size"),
+						knownvalue.Int32Exact(8192),
+					),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(
+							"esppartgen_nvs_partition.test",
+							plancheck.ResourceActionUpdate,
+						),
+					},
+				},
+			},
 		},
 	})
 }
@@ -139,6 +162,29 @@ resource "esppartgen_nvs_partition" "test" {
       key       = "key1"
       value     = "10"
       encoding  = "i8"
+    },
+  ]
+}
+`
+
+const testNvsPartitionBasicUpdated = `
+resource "esppartgen_nvs_partition" "test" {
+  name       = "partition-updated"
+  version    = 1
+  size       = 8192
+  namespaces = ["ns1"]
+  entries = [
+    {
+      namespace = "ns1"
+      key       = "key1"
+      value     = "20"
+      encoding  = "i8"
+    },
+    {
+      namespace = "ns1"
+      key       = "key2"
+      value     = "42"
+      encoding  = "i32"
     },
   ]
 }
