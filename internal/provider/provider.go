@@ -55,6 +55,7 @@ func (p *Esp32PartitionGeneratorProvider) Configure(ctx context.Context, req pro
 func (p *Esp32PartitionGeneratorProvider) Resources(ctx context.Context) []func() resource.Resource {
 	return []func() resource.Resource{
 		NewNvsEncryptionKeyResource,
+		NewNvsPartitionResource,
 	}
 }
 
