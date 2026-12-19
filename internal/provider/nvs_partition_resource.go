@@ -123,7 +123,7 @@ func (r *NvsPartitionResource) Schema(ctx context.Context, req resource.SchemaRe
 							},
 						},
 						"key": schema.StringAttribute{
-							MarkdownDescription: "The key to retreive this value from it's namespace in the NVS partition file.",
+							MarkdownDescription: "The key to retrieve this value from it's namespace in the NVS partition file.",
 							Required:            true,
 							Validators: []validator.String{
 								stringvalidator.LengthAtMost(15),

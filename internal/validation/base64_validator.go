@@ -32,8 +32,7 @@ func (v Base64Validator) ValidateString(ctx context.Context, request validator.S
 
 	value := request.ConfigValue.ValueString()
 
-	b64 := string(value) // Make it a non-Null string
-	if _, err := base64.StdEncoding.DecodeString(b64); err != nil {
+	if _, err := base64.StdEncoding.DecodeString(value); err != nil {
 		response.Diagnostics.Append(validatordiag.InvalidAttributeValueDiagnostic(
 			request.Path,
 			v.Description(ctx),
@@ -50,8 +49,7 @@ func (v Base64Validator) ValidateParameterString(ctx context.Context, request fu
 
 	value := request.Value.ValueString()
 
-	b64 := string(value) // Make it a non-Null string
-	if _, err := base64.StdEncoding.DecodeString(b64); err != nil {
+	if _, err := base64.StdEncoding.DecodeString(value); err != nil {
 		response.Error = validatorfuncerr.InvalidParameterValueFuncError(
 			request.ArgumentPosition,
 			v.Description(ctx),
