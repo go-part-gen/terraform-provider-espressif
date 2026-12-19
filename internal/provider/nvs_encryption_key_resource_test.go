@@ -26,12 +26,12 @@ func TestAccNvsEncryptionKeyResourceBasic(t *testing.T) {
 				Config: testNvsEncryptionKeyResourceBasic,
 				ConfigStateChecks: []statecheck.StateCheck{
 					statecheck.ExpectKnownValue(
-						"esppartgen_nvs_encryption_key.test",
+						"espressif_nvs_encryption_key.test",
 						tfjsonpath.New("id"),
 						knownvalue.StringRegexp(uuidRegex),
 					),
 					statecheck.ExpectKnownValue(
-						"esppartgen_nvs_encryption_key.test",
+						"espressif_nvs_encryption_key.test",
 						tfjsonpath.New("key"),
 						knownvalue.StringFunc(func(v string) error {
 							key, err := base64.StdEncoding.DecodeString(v)
@@ -45,7 +45,7 @@ func TestAccNvsEncryptionKeyResourceBasic(t *testing.T) {
 						}),
 					),
 					statecheck.ExpectKnownValue(
-						"esppartgen_nvs_encryption_key.test",
+						"espressif_nvs_encryption_key.test",
 						tfjsonpath.New("hmac"),
 						knownvalue.StringExact(""),
 					),
@@ -65,12 +65,12 @@ func TestAccNvsEncryptionKeyResourceEncrypted(t *testing.T) {
 				Config: testNvsEncryptionKeyResourceEncrypted,
 				ConfigStateChecks: []statecheck.StateCheck{
 					statecheck.ExpectKnownValue(
-						"esppartgen_nvs_encryption_key.test",
+						"espressif_nvs_encryption_key.test",
 						tfjsonpath.New("id"),
 						knownvalue.StringRegexp(uuidRegex),
 					),
 					statecheck.ExpectKnownValue(
-						"esppartgen_nvs_encryption_key.test",
+						"espressif_nvs_encryption_key.test",
 						tfjsonpath.New("key"),
 						knownvalue.StringFunc(func(v string) error {
 							_, err := base64.StdEncoding.DecodeString(v)
@@ -93,12 +93,12 @@ func TestAccNvsEncryptionKeyResourceEncryptedWo(t *testing.T) {
 				Config: testNvsEncryptionKeyResourceEncryptedWo,
 				ConfigStateChecks: []statecheck.StateCheck{
 					statecheck.ExpectKnownValue(
-						"esppartgen_nvs_encryption_key.test",
+						"espressif_nvs_encryption_key.test",
 						tfjsonpath.New("id"),
 						knownvalue.StringRegexp(uuidRegex),
 					),
 					statecheck.ExpectKnownValue(
-						"esppartgen_nvs_encryption_key.test",
+						"espressif_nvs_encryption_key.test",
 						tfjsonpath.New("key"),
 						knownvalue.StringFunc(func(v string) error {
 							_, err := base64.StdEncoding.DecodeString(v)
@@ -106,12 +106,12 @@ func TestAccNvsEncryptionKeyResourceEncryptedWo(t *testing.T) {
 						}),
 					),
 					statecheck.ExpectKnownValue(
-						"esppartgen_nvs_encryption_key.test",
+						"espressif_nvs_encryption_key.test",
 						tfjsonpath.New("hmac"),
 						knownvalue.Null(),
 					),
 					statecheck.ExpectKnownValue(
-						"esppartgen_nvs_encryption_key.test",
+						"espressif_nvs_encryption_key.test",
 						tfjsonpath.New("hmac_wo"),
 						knownvalue.Null(),
 					),
@@ -131,12 +131,12 @@ func TestAccNvsEncryptionKeyResourceEncryptedGenHmac(t *testing.T) {
 				Config: testNvsEncryptionKeyResourceEncryptedGenHmac,
 				ConfigStateChecks: []statecheck.StateCheck{
 					statecheck.ExpectKnownValue(
-						"esppartgen_nvs_encryption_key.test",
+						"espressif_nvs_encryption_key.test",
 						tfjsonpath.New("id"),
 						knownvalue.StringRegexp(uuidRegex),
 					),
 					statecheck.ExpectKnownValue(
-						"esppartgen_nvs_encryption_key.test",
+						"espressif_nvs_encryption_key.test",
 						tfjsonpath.New("key"),
 						knownvalue.StringFunc(func(v string) error {
 							_, err := base64.StdEncoding.DecodeString(v)
@@ -144,12 +144,12 @@ func TestAccNvsEncryptionKeyResourceEncryptedGenHmac(t *testing.T) {
 						}),
 					),
 					statecheck.ExpectKnownValue(
-						"esppartgen_nvs_encryption_key.test",
+						"espressif_nvs_encryption_key.test",
 						tfjsonpath.New("hmac"),
 						knownvalue.NotNull(),
 					),
 					statecheck.ExpectKnownValue(
-						"esppartgen_nvs_encryption_key.test",
+						"espressif_nvs_encryption_key.test",
 						tfjsonpath.New("hmac_wo"),
 						knownvalue.Null(),
 					),
@@ -169,12 +169,12 @@ func TestAccNvsEncryptionKeyResourceEncryptedWoUpdate(t *testing.T) {
 				Config: getWithWoVersionNvsEncryptionKeyResource("1"),
 				ConfigStateChecks: []statecheck.StateCheck{
 					statecheck.ExpectKnownValue(
-						"esppartgen_nvs_encryption_key.test",
+						"espressif_nvs_encryption_key.test",
 						tfjsonpath.New("id"),
 						knownvalue.StringRegexp(uuidRegex),
 					),
 					statecheck.ExpectKnownValue(
-						"esppartgen_nvs_encryption_key.test",
+						"espressif_nvs_encryption_key.test",
 						tfjsonpath.New("key"),
 						knownvalue.StringFunc(func(v string) error {
 							_, err := base64.StdEncoding.DecodeString(v)
@@ -189,19 +189,19 @@ func TestAccNvsEncryptionKeyResourceEncryptedWoUpdate(t *testing.T) {
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(
-							"esppartgen_nvs_encryption_key.test",
+							"espressif_nvs_encryption_key.test",
 							plancheck.ResourceActionDestroyBeforeCreate,
 						),
 					},
 				},
 				ConfigStateChecks: []statecheck.StateCheck{
 					statecheck.ExpectKnownValue(
-						"esppartgen_nvs_encryption_key.test",
+						"espressif_nvs_encryption_key.test",
 						tfjsonpath.New("id"),
 						knownvalue.StringRegexp(uuidRegex),
 					),
 					statecheck.ExpectKnownValue(
-						"esppartgen_nvs_encryption_key.test",
+						"espressif_nvs_encryption_key.test",
 						tfjsonpath.New("key"),
 						knownvalue.StringFunc(func(v string) error {
 							_, err := base64.StdEncoding.DecodeString(v)
@@ -241,13 +241,13 @@ func TestAccNvsEncryptionKeyResourceErrors(t *testing.T) {
 }
 
 const testNvsEncryptionKeyResourceBasic = `
-resource "esppartgen_nvs_encryption_key" "test" {
+resource "espressif_nvs_encryption_key" "test" {
   protected     = false
 }
 `
 
 const testNvsEncryptionKeyResourceEncrypted = `
-resource "esppartgen_nvs_encryption_key" "test" {
+resource "espressif_nvs_encryption_key" "test" {
   protected     = true
   generate_hmac = false
   hmac          = "z6MPhHi+SSq10QZwiKGit3cjl7g4TcHE+lA+6oPCWii38iIBNpNOF0gF4kR9acuQfTWDDOfGmZ5HgLoPr6JqDx/HC18="
@@ -255,7 +255,7 @@ resource "esppartgen_nvs_encryption_key" "test" {
 `
 
 const testNvsEncryptionKeyResourceEncryptedWo = `
-resource "esppartgen_nvs_encryption_key" "test" {
+resource "espressif_nvs_encryption_key" "test" {
   protected       = true
   generate_hmac   = false
   hmac_wo         = "z6MPhHi+SSq10QZwiKGit3cjl7g4TcHE+lA+6oPCWii38iIBNpNOF0gF4kR9acuQfTWDDOfGmZ5HgLoPr6JqDx/HC18="
@@ -264,7 +264,7 @@ resource "esppartgen_nvs_encryption_key" "test" {
 `
 
 const testNvsEncryptionKeyResourceEncryptedGenHmac = `
-resource "esppartgen_nvs_encryption_key" "test" {
+resource "espressif_nvs_encryption_key" "test" {
   protected     = true
   generate_hmac = true
 }
@@ -272,7 +272,7 @@ resource "esppartgen_nvs_encryption_key" "test" {
 
 func getWithWoVersionNvsEncryptionKeyResource(version string) string {
 	return fmt.Sprintf(`
-resource "esppartgen_nvs_encryption_key" "test" {
+resource "espressif_nvs_encryption_key" "test" {
   protected       = true
   generate_hmac   = false
   hmac_wo         = "z6MPhHi+SSq10QZwiKGit3cjl7g4TcHE+lA+6oPCWii38iIBNpNOF0gF4kR9acuQfTWDDOfGmZ5HgLoPr6JqDx/HC18="
@@ -282,14 +282,14 @@ resource "esppartgen_nvs_encryption_key" "test" {
 }
 
 const testErrorNvsEncryptionKeyNoHmac = `
-resource "esppartgen_nvs_encryption_key" "test" {
+resource "espressif_nvs_encryption_key" "test" {
   protected     = true
   generate_hmac = false
 }
 `
 
 const testErrorNvsEncryptionKeyNoWoVersion = `
-resource "esppartgen_nvs_encryption_key" "test" {
+resource "espressif_nvs_encryption_key" "test" {
   protected       = true
   generate_hmac   = false
   hmac_wo         = "z6MPhHi+SSq10QZwiKGit3cjl7g4TcHE+lA+6oPCWii38iIBNpNOF0gF4kR9acuQfTWDDOfGmZ5HgLoPr6JqDx/HC18="
@@ -297,7 +297,7 @@ resource "esppartgen_nvs_encryption_key" "test" {
 `
 
 const testErrorNvsEncryptionKeyBothHmac = `
-resource "esppartgen_nvs_encryption_key" "test" {
+resource "espressif_nvs_encryption_key" "test" {
   protected       = true
   generate_hmac   = false
   hmac            = "z6MPhHi+SSq10QZwiKGit3cjl7g4TcHE+lA+6oPCWii38iIBNpNOF0gF4kR9acuQfTWDDOfGmZ5HgLoPr6JqDx/HC18="
@@ -307,7 +307,7 @@ resource "esppartgen_nvs_encryption_key" "test" {
 `
 
 const testErrorNvsEncryptionKeyNotBase64 = `
-resource "esppartgen_nvs_encryption_key" "test" {
+resource "espressif_nvs_encryption_key" "test" {
   protected       = true
   generate_hmac   = false
   hmac            = "NotB@se64!"

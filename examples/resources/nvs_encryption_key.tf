@@ -1,4 +1,4 @@
-resource "esppartgen_nvs_encryption_key" "my_key" {
+resource "espressif_nvs_encryption_key" "my_key" {
   protected       = true
   generate_hmac   = false
   hmac            = "b64data"

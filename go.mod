@@ -1,4 +1,4 @@
-module github.com/go-part-gen/terraform-provider-esp32-partition-generator
+module github.com/go-part-gen/terraform-provider-espressif
 
 go 1.26
 

@@ -21,7 +21,7 @@ func TestAccNvsPartitionBasic(t *testing.T) {
 				Config: testNvsPartitionBasic,
 				ConfigStateChecks: []statecheck.StateCheck{
 					statecheck.ExpectKnownValue(
-						"esppartgen_nvs_partition.test",
+						"espressif_nvs_partition.test",
 						tfjsonpath.New("id"),
 						knownvalue.StringRegexp(uuidRegex),
 					),
@@ -31,12 +31,12 @@ func TestAccNvsPartitionBasic(t *testing.T) {
 				Config: testNvsPartitionBasicUpdated,
 				ConfigStateChecks: []statecheck.StateCheck{
 					statecheck.ExpectKnownValue(
-						"esppartgen_nvs_partition.test",
+						"espressif_nvs_partition.test",
 						tfjsonpath.New("id"),
 						knownvalue.StringRegexp(uuidRegex),
 					),
 					statecheck.ExpectKnownValue(
-						"esppartgen_nvs_partition.test",
+						"espressif_nvs_partition.test",
 						tfjsonpath.New("size"),
 						knownvalue.Int32Exact(8192),
 					),
@@ -44,7 +44,7 @@ func TestAccNvsPartitionBasic(t *testing.T) {
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(
-							"esppartgen_nvs_partition.test",
+							"espressif_nvs_partition.test",
 							plancheck.ResourceActionUpdate,
 						),
 					},
@@ -64,7 +64,7 @@ func TestAccNvsPartitionBasicWo(t *testing.T) {
 				Config: testNvsPartitionBasicWo,
 				ConfigStateChecks: []statecheck.StateCheck{
 					statecheck.ExpectKnownValue(
-						"esppartgen_nvs_partition.test",
+						"espressif_nvs_partition.test",
 						tfjsonpath.New("id"),
 						knownvalue.StringRegexp(uuidRegex),
 					),
@@ -84,7 +84,7 @@ func TestAccNvsPartitionEncryption(t *testing.T) {
 				Config: testNvsPartitionBasicEncryption,
 				ConfigStateChecks: []statecheck.StateCheck{
 					statecheck.ExpectKnownValue(
-						"esppartgen_nvs_partition.test",
+						"espressif_nvs_partition.test",
 						tfjsonpath.New("id"),
 						knownvalue.StringRegexp(uuidRegex),
 					),
@@ -104,7 +104,7 @@ func TestAccNvsPartitionEncryptionAddEntry(t *testing.T) {
 				Config: getNvsEncryptionPartitionMultipleEntryResource(1),
 				ConfigStateChecks: []statecheck.StateCheck{
 					statecheck.ExpectKnownValue(
-						"esppartgen_nvs_partition.test",
+						"espressif_nvs_partition.test",
 						tfjsonpath.New("id"),
 						knownvalue.StringRegexp(uuidRegex),
 					),
@@ -114,7 +114,7 @@ func TestAccNvsPartitionEncryptionAddEntry(t *testing.T) {
 				Config: getNvsEncryptionPartitionMultipleEntryResource(2),
 				ConfigStateChecks: []statecheck.StateCheck{
 					statecheck.ExpectKnownValue(
-						"esppartgen_nvs_partition.test",
+						"espressif_nvs_partition.test",
 						tfjsonpath.New("id"),
 						knownvalue.StringRegexp(uuidRegex),
 					),
@@ -122,7 +122,7 @@ func TestAccNvsPartitionEncryptionAddEntry(t *testing.T) {
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(
-							"esppartgen_nvs_partition.test",
+							"espressif_nvs_partition.test",
 							plancheck.ResourceActionUpdate,
 						),
 					},
@@ -132,7 +132,7 @@ func TestAccNvsPartitionEncryptionAddEntry(t *testing.T) {
 				Config: getNvsEncryptionPartitionMultipleEntryResource(1),
 				ConfigStateChecks: []statecheck.StateCheck{
 					statecheck.ExpectKnownValue(
-						"esppartgen_nvs_partition.test",
+						"espressif_nvs_partition.test",
 						tfjsonpath.New("id"),
 						knownvalue.StringRegexp(uuidRegex),
 					),
@@ -140,7 +140,7 @@ func TestAccNvsPartitionEncryptionAddEntry(t *testing.T) {
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction(
-							"esppartgen_nvs_partition.test",
+							"espressif_nvs_partition.test",
 							plancheck.ResourceActionUpdate,
 						),
 					},
@@ -151,7 +151,7 @@ func TestAccNvsPartitionEncryptionAddEntry(t *testing.T) {
 }
 
 const testNvsPartitionBasic = `
-resource "esppartgen_nvs_partition" "test" {
+resource "espressif_nvs_partition" "test" {
   name       = "partition"
   version    = 2
   size       = 4096
@@ -168,7 +168,7 @@ resource "esppartgen_nvs_partition" "test" {
 `
 
 const testNvsPartitionBasicUpdated = `
-resource "esppartgen_nvs_partition" "test" {
+resource "espressif_nvs_partition" "test" {
   name       = "partition-updated"
   version    = 1
   size       = 8192
@@ -191,7 +191,7 @@ resource "esppartgen_nvs_partition" "test" {
 `
 
 const testNvsPartitionBasicWo = `
-resource "esppartgen_nvs_partition" "test" {
+resource "espressif_nvs_partition" "test" {
   name       = "partition"
   version    = 2
   size       = 4096
@@ -209,7 +209,7 @@ resource "esppartgen_nvs_partition" "test" {
 `
 
 const testNvsPartitionBasicEncryption = `
-resource "esppartgen_nvs_partition" "test" {
+resource "espressif_nvs_partition" "test" {
   name       = "partition"
   version    = 2
   size       = 4096
@@ -231,7 +231,7 @@ resource "esppartgen_nvs_partition" "test" {
 
 func getNvsEncryptionPartitionMultipleEntryResource(count int) string {
 	head := `
-resource "esppartgen_nvs_partition" "test" {
+resource "espressif_nvs_partition" "test" {
   name       = "partition"
   version    = 2
   size       = 4096

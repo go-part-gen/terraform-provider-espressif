@@ -5,7 +5,7 @@ import (
 	"flag"
 	"log"
 
-	"github.com/go-part-gen/terraform-provider-esp32-partition-generator/internal/provider"
+	"github.com/go-part-gen/terraform-provider-espressif/internal/provider"
 	"github.com/hashicorp/terraform-plugin-framework/providerserver"
 )
 
@@ -25,10 +25,7 @@ func main() {
 	flag.Parse()
 
 	opts := providerserver.ServeOpts{
-		// TODO: Update this string with the published name of your provider.
-		// Also update the tfplugindocs generate command to either remove the
-		// -provider-name flag or set its value to the updated provider name.
-		Address: "registry.terraform.io/hashicorp/esppartgen",
+		Address: "registry.terraform.io/mrjee/espressif",
 		Debug:   debug,
 	}
 

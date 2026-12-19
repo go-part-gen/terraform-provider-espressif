@@ -30,7 +30,7 @@ type Esp32PartitionGeneratorProvider struct {
 type Esp32PartitionGeneratorProviderModel struct{}
 
 func (p *Esp32PartitionGeneratorProvider) Metadata(ctx context.Context, req provider.MetadataRequest, resp *provider.MetadataResponse) {
-	resp.TypeName = "esppartgen"
+	resp.TypeName = "espressif"
 	resp.Version = p.version
 }
 

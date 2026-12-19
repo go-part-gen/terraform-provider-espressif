@@ -1,3 +1,3 @@
-provider "esppartgen" {
+provider "espressif" {
   # example configuration here
 }

@@ -8,7 +8,7 @@ import (
 	gopartgen "github.com/go-part-gen/go-partition-generator"
 	uuid "github.com/google/uuid"
 
-	"github.com/go-part-gen/terraform-provider-esp32-partition-generator/internal/validation"
+	"github.com/go-part-gen/terraform-provider-espressif/internal/validation"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int32validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/path"
