@@ -1,3 +1,4 @@
+# Basic
 resource "espressif_nvs_partition" "credentials" {
   name       = ""
   namespaces = ["ns1", "ns2", "ns3"]

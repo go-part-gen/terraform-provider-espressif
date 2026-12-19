@@ -1,3 +1,1 @@
-provider "espressif" {
-  # example configuration here
-}
+provider "espressif" {}
