@@ -25,7 +25,7 @@ func main() {
 	flag.Parse()
 
 	opts := providerserver.ServeOpts{
-		Address: "registry.terraform.io/mrjee/espressif",
+		Address: "registry.terraform.io/go-part-gen/espressif",
 		Debug:   debug,
 	}
 

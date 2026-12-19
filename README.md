@@ -70,7 +70,7 @@ See
 terraform {
   required_providers {
     espressif = {
-      source  = "mrjee/espressif"
+      source  = "go-part-gen/espressif"
     }
   }
 }
