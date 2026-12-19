@@ -137,7 +137,7 @@ resource "espressif_nvs_partition" "my_credentials" {
 Required:
 
 - `encoding` (String)
-- `key` (String) The key to retreive this value from it's namespace in the NVS partition file.
+- `key` (String) The key to retrieve this value from it's namespace in the NVS partition file.
 - `namespace` (String) Namespace to which this value will be attached to.
 
 Optional:
