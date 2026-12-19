@@ -13,33 +13,100 @@ NVS partition file resource
 ## Example Usage
 
 ```terraform
-resource "espressif_nvs_partition" "credentials" {
-  name       = ""
-  namespaces = ["ns1", "ns2", "ns3"]
+# Basic
+resource "espressif_nvs_partition" "my_settings" {
+  namespaces = ["ns1"]
   entries = [
     {
       namespace = "ns1"
       key       = "key1"
-      value     = "10"
       encoding  = "i8"
+      value     = "10"
     },
     {
       namespace = "ns1"
       key       = "key2"
+      encoding  = "string"
       value     = "Hello"
+    },
+  ]
+}
+```
+
+```terraform
+# With a generated encryption key
+resource "espressif_nvs_encryption_key" "basic_key" {
+  protected = false
+}
+
+resource "espressif_nvs_partition" "credentials" {
+  namespaces = ["ns1"]
+  entries = [
+    {
+      namespace = "ns1"
+      key       = "username"
+      value     = "some_user"
       encoding  = "string"
     },
     {
-      namespace        = "ns2"
-      key              = "key1"
-      value_wo         = "SGVsbG8="
+      namespace        = "ns1"
+      key              = "password"
+      value_wo         = "JHVQZXJfJGVjcjM3IQ=="
       value_wo_version = 1
       encoding         = "base64"
     },
   ]
   encryption = {
-    key            = "b64data"
-    key_wo         = "b64data"
+    key = espressif_nvs_encryption_key.basic_key.key
+  }
+}
+```
+
+```terraform
+# Source encryption key from Vault Key Value V2 secret engine
+resource "vault_mount" "kvv2" {
+  path    = "my-kvv2"
+  type    = "kv"
+  options = { version = "2" }
+}
+
+resource "vault_kv_secret_v2" "my_key" {
+  mount = vault_mount.kvv2.path
+  name  = "key_file"
+  data_json_wo = jsonencode(
+    {
+      content = "TaAxHodCYq ... //////////w=="
+    }
+  )
+  data_json_wo_version = 1
+}
+
+ephemeral "vault_kv_secret_v2" "key_secret" {
+  mount    = vault_mount.kvv2.path
+  mount_id = vault_mount.kvv2.id
+  name     = vault_kv_secret_v2.my_key.name
+}
+
+
+resource "espressif_nvs_partition" "my_credentials" {
+  namespaces = ["ns1"]
+  entries = [
+    {
+      namespace = "ns1"
+      key       = "username"
+      value     = "some_user"
+      encoding  = "string"
+    },
+    {
+      namespace        = "ns1"
+      key              = "password"
+      value_wo         = "JHVQZXJfJGVjcjM3IQ=="
+      value_wo_version = 1
+      encoding         = "base64"
+    },
+  ]
+  encryption = {
+    key_wo         = tostring(ephemeral.vault_kv_secret_v2.key_secret.data.content)
     key_wo_version = 1
   }
 }
@@ -57,7 +124,6 @@ resource "espressif_nvs_partition" "credentials" {
 ### Optional
 
 - `encryption` (Attributes) The encryption configuration for this partition file. (see [below for nested schema](#nestedatt--encryption))
-- `name` (String) Name of the resulting NVS partition file.
 - `version` (Number) Version is for multipage blob support. 1 allows blobs up to 1984 bytes and 2 allows larger blobs across multiple pages, up to 4000 bytes.
 
 ### Read-Only

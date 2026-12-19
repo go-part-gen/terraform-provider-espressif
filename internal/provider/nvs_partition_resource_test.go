@@ -152,7 +152,6 @@ func TestAccNvsPartitionEncryptionAddEntry(t *testing.T) {
 
 const testNvsPartitionBasic = `
 resource "espressif_nvs_partition" "test" {
-  name       = "partition"
   version    = 2
   size       = 4096
   namespaces = ["ns1"]
@@ -169,7 +168,6 @@ resource "espressif_nvs_partition" "test" {
 
 const testNvsPartitionBasicUpdated = `
 resource "espressif_nvs_partition" "test" {
-  name       = "partition-updated"
   version    = 1
   size       = 8192
   namespaces = ["ns1"]
@@ -192,7 +190,6 @@ resource "espressif_nvs_partition" "test" {
 
 const testNvsPartitionBasicWo = `
 resource "espressif_nvs_partition" "test" {
-  name       = "partition"
   version    = 2
   size       = 4096
   namespaces = ["ns1"]
@@ -210,7 +207,6 @@ resource "espressif_nvs_partition" "test" {
 
 const testNvsPartitionBasicEncryption = `
 resource "espressif_nvs_partition" "test" {
-  name       = "partition"
   version    = 2
   size       = 4096
   namespaces = ["ns1"]
@@ -232,7 +228,6 @@ resource "espressif_nvs_partition" "test" {
 func getNvsEncryptionPartitionMultipleEntryResource(count int) string {
 	head := `
 resource "espressif_nvs_partition" "test" {
-  name       = "partition"
   version    = 2
   size       = 4096
   namespaces = ["ns1"]

@@ -38,7 +38,6 @@ type NvsPartitionResource struct{}
 
 type NvsPartitionResourceModel struct {
 	Id         types.String `tfsdk:"id"`
-	Name       types.String `tfsdk:"name"`
 	Size       types.Int32  `tfsdk:"size"`
 	Version    types.Int32  `tfsdk:"version"`
 	Namespaces types.List   `tfsdk:"namespaces"`
@@ -78,10 +77,6 @@ func (r *NvsPartitionResource) Schema(ctx context.Context, req resource.SchemaRe
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
-			},
-			"name": schema.StringAttribute{
-				MarkdownDescription: "Name of the resulting NVS partition file.",
-				Optional:            true,
 			},
 			"namespaces": schema.ListAttribute{
 				MarkdownDescription: "All namespaces present in the NVs partition. Used to orders the entries.",
