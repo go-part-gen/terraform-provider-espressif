@@ -320,6 +320,9 @@ func (r *NvsPartitionResource) generateFile(ctx context.Context, diags diag.Diag
 			}
 		}
 	}
+	if len(byteKey) > gopartgen.KeyLength*2 {
+		byteKey = byteKey[:64]
+	}
 	var namespaces []string
 	diags.Append(planData.Namespaces.ElementsAs(ctx, &namespaces, false)...)
 	if diags.HasError() {
