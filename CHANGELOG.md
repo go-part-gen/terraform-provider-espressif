@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## (Unreleased)
 
+## [0.1.1] - 2026-12-22
+
+### Fixed
+- Resource espressif_nvs_partition "encryption" attribute had "key" field as computed=true, causing an error message when using only "key_wo" and "key_wo_version"
+
 ## [0.1.0] - 2026-12-19
 
 ### Added

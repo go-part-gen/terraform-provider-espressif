@@ -94,6 +94,26 @@ func TestAccNvsPartitionEncryption(t *testing.T) {
 	})
 }
 
+func TestAccNvsPartitionEncryptionWo(t *testing.T) {
+	//resource.UnitTest()
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		PreCheck:                 func() { testAccPreCheck(t) },
+		Steps: []resource.TestStep{
+			{
+				Config: testNvsPartitionBasicEncryptionWo,
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(
+						"espressif_nvs_partition.test",
+						tfjsonpath.New("id"),
+						knownvalue.StringRegexp(uuidRegex),
+					),
+				},
+			},
+		},
+	})
+}
+
 func TestAccNvsPartitionEncryptionAddEntry(t *testing.T) {
 	//resource.UnitTest()
 	resource.Test(t, resource.TestCase{
@@ -221,6 +241,27 @@ resource "espressif_nvs_partition" "test" {
   ]
   encryption = {
     key = "z6MPhHi+SSq10QZwiKGit3cjl7g4TcHE+lA+6oPCWii38iIBNpNOF0gF4kR9acuQfTWDDOfGmZ5HgLoPr6JqDx/HC18="
+  }
+}
+`
+
+const testNvsPartitionBasicEncryptionWo = `
+resource "espressif_nvs_partition" "test" {
+  version    = 2
+  size       = 4096
+  namespaces = ["ns1"]
+  entries = [
+    {
+      namespace        = "ns1"
+      key              = "key1"
+      value_wo         = "10"
+      value_wo_version = 1
+      encoding         = "i8"
+    },
+  ]
+  encryption = {
+    key_wo         = "z6MPhHi+SSq10QZwiKGit3cjl7g4TcHE+lA+6oPCWii38iIBNpNOF0gF4kR9acuQfTWDDOfGmZ5HgLoPr6JqDx/HC18="
+	key_wo_version = 1
   }
 }
 `

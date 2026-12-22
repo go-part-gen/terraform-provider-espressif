@@ -199,7 +199,6 @@ func (r *NvsPartitionResource) Schema(ctx context.Context, req resource.SchemaRe
 					"key": schema.StringAttribute{
 						MarkdownDescription: "The HMAC key used to protect the encryption key.",
 						Optional:            true,
-						Computed:            true,
 						Sensitive:           true,
 						Validators: []validator.String{
 							stringvalidator.PreferWriteOnlyAttribute(
