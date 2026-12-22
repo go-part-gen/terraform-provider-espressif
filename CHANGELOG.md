@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## (Unreleased)
 
+## [0.1.2] - 2026-12-22
+
+### Fixed
+-Resource espressif_nvs_partition "encryption" attribute key wasn't trimmed down to 64 bytes as required by XTS encryption
+
 ## [0.1.1] - 2026-12-22
 
 ### Fixed
