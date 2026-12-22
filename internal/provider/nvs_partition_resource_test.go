@@ -1,7 +1,9 @@
 package provider
 
 import (
+	"encoding/base64"
 	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -170,6 +172,42 @@ func TestAccNvsPartitionEncryptionAddEntry(t *testing.T) {
 	})
 }
 
+func TestAccNvsPartitionEncryptionDoesSomething(t *testing.T) {
+	//resource.UnitTest()
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		PreCheck:                 func() { testAccPreCheck(t) },
+		Steps: []resource.TestStep{
+			{
+				Config: testNvsPartitionBasicEncryptionLongStr,
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(
+						"espressif_nvs_partition.test",
+						tfjsonpath.New("id"),
+						knownvalue.StringRegexp(uuidRegex),
+					),
+				},
+				Check: resource.TestCheckResourceAttrWith(
+					"espressif_nvs_partition.test",
+					"file",
+					func(value string) error {
+						decoded, err := base64.StdEncoding.DecodeString(value)
+						if err != nil {
+							return err
+						}
+						if strings.Contains(string(decoded), longStr) {
+							return fmt.Errorf(
+								"encrypted file contains raw input string. Encryption didn't occur",
+							)
+						}
+						return nil
+					},
+				),
+			},
+		},
+	})
+}
+
 const testNvsPartitionBasic = `
 resource "espressif_nvs_partition" "test" {
   version    = 2
@@ -290,3 +328,25 @@ resource "espressif_nvs_partition" "test" {
 	}
 	return head + body + foot
 }
+
+const longStr = "This string shouldn't be found in the resulting partition if encrypted. If found, it's bad bad bad..."
+
+const testNvsPartitionBasicEncryptionLongStr = `
+resource "espressif_nvs_partition" "test" {
+  version    = 2
+  size       = 4096
+  namespaces = ["ns1"]
+  entries = [
+    {
+      namespace = "ns1"
+      key       = "key1"
+      value     = "` + longStr + `"
+      encoding  = "string"
+    },
+  ]
+  encryption = {
+    key_wo         = "z6MPhHi+SSq10QZwiKGit3cjl7g4TcHE+lA+6oPCWii38iIBNpNOF0gF4kR9acuQfTWDDOfGmZ5HgLoPr6JqDx/HC18="
+	key_wo_version = 1
+  }
+}
+`

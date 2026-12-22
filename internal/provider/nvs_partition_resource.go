@@ -337,7 +337,7 @@ func (r *NvsPartitionResource) generateFile(ctx context.Context, diags diag.Diag
 
 	encryptConfig := gopartgen.NvsEncryptionKey{
 		Encrypt: encrypt,
-		Key:     byteKey,
+		Key:     byteKey[:64],
 	}
 
 	tflog.Trace(ctx, "generating NVS partition")
